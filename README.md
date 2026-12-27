@@ -109,17 +109,17 @@ Star schema over the load level fact table, with plant, product and calendar dim
 
 ## 🎬 Dashboard Video Preview
 
+**video_outliers page**
+
+https://github.com/user-attachments/assets/5442b247-6fd6-4847-ae99-df37fca457dc
+
 *1_metric_3_plants page**
 
-https://github.com/user-attachments/assets/3ecac0d2-b012-429c-97cb-6d1bbdaaee72
+https://github.com/user-attachments/assets/f6c1710f-3d0b-4026-a24c-5242b8ca3733
 
 **video_3_metrics_1_plant page**
 
-https://github.com/user-attachments/assets/67567f20-bd73-4492-a260-ab2a4fb2cb69
-
-**video_outliers page**
-
-https://github.com/user-attachments/assets/30c6f21d-65c8-4188-b8d5-6d3076d3dc66
+https://github.com/user-attachments/assets/c710ee1d-8348-4839-ac5f-39c461c1a341
 
 ## 🎯 Anomaly detection
 
