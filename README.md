@@ -207,7 +207,6 @@ consumption/
 ├── config/
 │   └── config.example.yaml        # template with relative paths; copy to config.yaml (not published)
 ├── dashboard/
-│   ├── consumption.pbix           # the Power BI model
 │   └── images/                    # page captures, before/after of the raw export
 ├── data/
 │   ├── raw/                       # original plant Excel exports, 2024 and 2025, not published
