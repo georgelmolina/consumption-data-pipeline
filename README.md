@@ -14,11 +14,11 @@
   
 <p align="center">
   <a href="#-overview">Overview</a> ·
+  <a href="#-dashboard-video-preview">Dashboard Video Preview</a> ·
   <a href="#-pipeline">Pipeline</a> ·
   <a href="#-results">Results</a> ·
   <a href="#-key-decisions">Key Decisions</a> ·
   <a href="#-the-power-bi-model">Power BI model</a> ·
-  <a href="#-dashboard-video-preview">Dashboard Video Preview</a> ·
   <a href="#-anomaly-detection">Anomaly detection</a> ·
   <a href="#-setup--run">Setup & Run</a> ·
   <a href="#-limitations--next-steps">Limitations</a> ·
@@ -41,6 +41,20 @@ Each plant exports its consumption records as an Excel report that is not ready 
 This project cleans each file with **one shared function**, merges them, standardises the product names with a **hand built dictionary**, exports a single table, and models it in Power BI as a star schema with per load anomaly detection.
 
 **Stack:** Python 3.11+, pandas, openpyxl, PyYAML, Jupyter, Power BI (DAX, Power Query).
+
+## 🎬 Dashboard Video Preview
+
+**video_outliers page**
+
+https://github.com/user-attachments/assets/5442b247-6fd6-4847-ae99-df37fca457dc
+
+*1_metric_3_plants page**
+
+https://github.com/user-attachments/assets/f6c1710f-3d0b-4026-a24c-5242b8ca3733
+
+**video_3_metrics_1_plant page**
+
+https://github.com/user-attachments/assets/c710ee1d-8348-4839-ac5f-39c461c1a341
 
 ## 🔄 Pipeline
 
@@ -106,20 +120,6 @@ Star schema over the load level fact table, with plant, product and calendar dim
 **Why both average and median are shown.** Several medians are exactly 0 while their averages are clearly positive. That is not a defect: it means more than half the loads use none of that material, which is expected, since not every product uses every cement type or every admixture. The median correctly reports "typically zero" and the average is pulled up by the subset that does use it. Shown together, the gap between them is itself a signal: a wide gap means the recipe is executed inconsistently from load to load, even when the typical value looks right.
 
 ![Star schema of the Power BI model](dashboard/schema_model_screenshot.png)
-
-## 🎬 Dashboard Video Preview
-
-**video_outliers page**
-
-https://github.com/user-attachments/assets/5442b247-6fd6-4847-ae99-df37fca457dc
-
-*1_metric_3_plants page**
-
-https://github.com/user-attachments/assets/f6c1710f-3d0b-4026-a24c-5242b8ca3733
-
-**video_3_metrics_1_plant page**
-
-https://github.com/user-attachments/assets/c710ee1d-8348-4839-ac5f-39c461c1a341
 
 ## 🎯 Anomaly detection
 
