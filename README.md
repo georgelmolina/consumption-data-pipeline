@@ -10,7 +10,8 @@
   <img alt="pandas" src="https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white">
   <img alt="NumPy" src="https://img.shields.io/badge/NumPy-2.4-013243?logo=numpy&logoColor=white">
   <img alt="PyYAML" src="https://img.shields.io/badge/PyYAML-config--driven-CB171E">
-  <img alt="Power BI" src="https://img.shields.io/badge/Power_BI-DAX-F2C811">
+    <img alt="Power BI" src="https://img.shields.io/badge/Power_BI-DAX-F2C811">
+</p>
   
 <p align="center">
   <a href="#-overview">Overview</a> ·
