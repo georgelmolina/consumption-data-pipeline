@@ -219,8 +219,6 @@ consumption/
 │   ├── processed/                 # cleaned per-plant CSVs, merged file, product list, anomaly extract
 │   └── export/                    # final dataset: consumption_dataset_ready.csv
 ├── docs/
-│   ├── DASHBOARD.md               # Power BI model guide: star schema, calculated columns, measures
-│   ├── ENGINEERING.md             # pipeline detail: notebooks, cleaning function, configuration
 │   └── product_dictionary/        # manual product dictionary used by the merge + supporting workbooks
 ├── notebooks/
 │   ├── 00_building_cleaning_function.ipynb
