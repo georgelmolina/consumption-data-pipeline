@@ -208,18 +208,16 @@ The plant software is not configured consistently to record which silo holds whi
 ## 📁 Repo Contents
 
 ```text
-consumption/
+consumption_project/
 ├── config/
 │   └── config.example.yaml        # template with relative paths; copy to config.yaml (not published)
-├── dashboard/
-│   └── images/                    # page captures, before/after of the raw export
+├── dashboard/                     # page captures and the star schema screenshot
 ├── data/
 │   ├── raw/                       # original plant Excel exports, 2024 and 2025, not published
 │   ├── import/products_years.csv  # billing lookup table, not read by any notebook at the moment
 │   ├── processed/                 # cleaned per-plant CSVs, merged file, product list, anomaly extract
 │   └── export/                    # final dataset: consumption_dataset_ready.csv
-├── docs/
-│   └── product_dictionary/        # manual product dictionary used by the merge + supporting workbooks
+├── docs/                          # manual product dictionary and supporting workbooks
 ├── notebooks/
 │   ├── 00_building_cleaning_function.ipynb
 │   ├── 01_testing.ipynb                      # tests clean_plant on P_A1 2025
@@ -230,8 +228,11 @@ consumption/
 ├── outputs/
 │   └── column_comparison.csv/.xlsx           # which columns each cleaned file has
 ├── src/
-│   └── functions.py                          # clean_plant, the shared cleaning function
-└── requirements.txt                          # pinned dependencies (Python 3.11+)
+│   ├── functions.py                          # clean_plant, the shared cleaning function
+│   ├── connection.py
+│   └── utils.py
+├── requirements.txt                          # pinned dependencies (Python 3.11+)
+└── LICENSE
 ```
 
 ## 📄 License
