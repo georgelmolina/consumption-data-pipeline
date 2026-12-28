@@ -52,5 +52,6 @@ consumption_project/data/raw/
 
 # Power BI file: it carries the data it was built on
 *.pbix
+*.code-workspace
 
 ```
