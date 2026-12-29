@@ -229,8 +229,6 @@ consumption_project/
 │   └── column_comparison.csv/.xlsx           # which columns each cleaned file has
 ├── src/
 │   ├── functions.py                          # clean_plant, the shared cleaning function
-│   ├── connection.py
-│   └── utils.py
 ├── requirements.txt                          # pinned dependencies (Python 3.11+)
 └── LICENSE
 ```
