@@ -1,10 +1,8 @@
-
-
 import pandas as pd
 
 
 def clean_plant(df: pd.DataFrame) -> pd.DataFrame:
-
+    df = df.copy() # Work on a copy so the input DataFrame is not modified.
     # --- 1. Audit: rows where ALL columns are NaN ---
     all_nan_count = df.isna().all(axis=1).sum()
     print(f"Rows with all NaN values: {all_nan_count}")
@@ -33,11 +31,13 @@ def clean_plant(df: pd.DataFrame) -> pd.DataFrame:
     # and SQL Server date filtering. Formatting stays at the export layer.
     df = df[df["\n \n Fecha"].dt.year < 2026]
 
-     # --- 6. Drop first column (delivery note number) ---
+     # --- 8. Drop first column (delivery note number) ---
     df.drop(df.columns[0], axis=1, inplace=True)
 
-    # --- 8. Reset index ---
+    # --- 9. Reset index ---
     df.reset_index(drop=True, inplace=True)
 
     return df
+
+
 
