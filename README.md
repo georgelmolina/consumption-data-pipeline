@@ -185,7 +185,7 @@ The six raw Excel exports are not published.
 - **Anomalies are judged against each group's own history, not against a design recipe.** The dataset holds no target values, so a recipe that is consistently wrong would never be flagged. This detects deviation from habit, not from specification.
 - **67 fully identical rows remain in the export.** No step removes duplicates. They look like separate deliveries sharing a date, plant, product and dosing, but they cannot be told apart because `clean_plant` drops the delivery note id. Dropping that column is the reason this cannot be resolved today.
 - **No automated tests or validation checks.** `clean_plant` only prints audit counts.
-- **`clean_plant` hard codes two rules**, the year cut off (`< 2026`) and "drop the last 2 rows", and it modifies its input DataFrame in place.
+- **`clean_plant` hard codes two rules**, the year cut off (`< 2026`) and "drop the last 2 rows".
 - **The merge and the product standardisation are still in notebooks**, not in `src/`.
 - **Billing volume does not reconcile with consumption volume.** The billing export (`products_years.csv`) is consistently 5.7% to 16.3% higher, and the gap is unexplained. The model uses the consumption dataset only, so its figures should not be placed next to billing figures until that is understood.
 - **One off extraction, no automatic refresh.**
