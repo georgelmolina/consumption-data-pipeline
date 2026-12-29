@@ -87,7 +87,7 @@ Each plant then gets its own notebook for the steps specific to that file.
 | Metric | Value |
 |:--|:--|
 | **Input** | 6 raw Excel files (P_A1, P_A2, P_B1 for 2024 and 2025) |
-| **Output** | 19,843 loads x 17 columns |
+| **Output** | 19,845 loads x 17 columns |
 | **Period** | 2024-01-02 to 2025-12-30, 493 production days |
 | **Volume** | 137,175 m³ |
 | **Rows per plant** | P_A1 14,318 · P_A2 2,995 · P_B1 2,532 |
