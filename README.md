@@ -115,6 +115,80 @@ The output has one row per load with `date`, `plant`, `product`, `note`, `volume
 ## 📊 The Power BI model
 
 Star schema over the load level fact table, with plant, product and calendar dimensions. Every material is normalised per m³ before comparison.
+### Model reference
+
+**Grain.** One row is one load. `load_id` is unique on its own across all 19,843 rows, so no composite key is needed. Verified against the model, not inferred from the column name: `date` + `plant` + `product` yields only 5,721 distinct combinations, so the table is neither daily nor daily-per-product.
+
+`load_id` is a surrogate assigned over a declared sort order, not a delivery note number. It identifies a row inside this model and is stable across reruns, but it carries no meaning at the plant and cannot be used to tell the 67 duplicate rows apart.
+
+**Source.** The model reads `data/export/consumption_db.csv`, written by `src/build_model_input.py` from the pipeline export. That step adds `load_id`, `plant_zone` and `product_category`, corrects four product names and excludes two loads, so its output differs from `consumption_dataset_ready.csv`. Run it before refreshing; the file is not committed.
+
+**Units.** Not declared in the source. Inferred from magnitudes per m³ and consistent with the unit conversions the total measures apply.
+
+| Material | Unit | Per m³ across the dataset |
+|:--|:--|--:|
+| Cement 42.5 R, 3a 42, 4 AV | kg | 143.4 · 23.5 · 98.8 |
+| Aggregate 0-4, 8-14, 12-20 | kg | 1,212.3 · 363.1 · 408.9 |
+| Water | L | 144.5 |
+| Complast MR, Dynamon SX, Dynamon auto, Auramix | L | 0.80 · 1.00 · 0.15 · 0.95 |
+| Corrective 02 | kg | 0.28 |
+
+Cements, aggregates and water together give roughly 2,395 kg/m³, the expected density of concrete, and a water to cement ratio of 0.54. Measures named `(Tons)` or `Total ...` divide by 1,000; measures named `Avg ...` and `Median ...` do not, so they return kg or L per m³, not tons per m³.
+
+Power Query types six columns as `Int64` and rounds each row half to even on load. `src/build_model_input.py` applies the same rounding, so the file and the model agree to the unit.
+
+**Relationships.** Three, all one to many, all single direction from the dimension to the fact table.
+
+| From | To | Cardinality | Filter | Why |
+|:--|:--|:--|:--|:--|
+| `consumption_db[date]` | `Calendar[Date]` | Many to one | Single | Marked date table, so time intelligence resolves against one calendar rather than the fact table's own dates |
+| `consumption_db[plant]` | `dim_plant[plant]` | Many to one | Single | Carries `plant_zone`, which groups P_A1 and P_A2 under P_A for zone level totals |
+| `consumption_db[product]` | `dim_product[product]` | Many to one | Single | Carries `product_category` and its display label, so slicers read in words without touching the fact table |
+
+Single direction throughout is deliberate. Both directions would let a filter travel back up into a dimension and widen the group an anomaly is judged against, which is the one thing the detection rule depends on.
+
+**Three disconnected tables.** `Metric Selector`, `Material Selector` and `Anomaly Filter` have no relationship to anything, by design. Each holds a list of choices, not data: relating them would filter the fact table and return blanks for every row that does not match the label. Instead, measures read the selection with `SELECTEDVALUE` or `VALUES` and switch behaviour. The cost is that every measure driven by one has to handle "nothing selected" and "several selected" itself, which is the root of the single select limit documented below.
+
+**Four measures worth reading.**
+
+`Avg Arid 0-4` and `Median Arid 0-4` look like a pair and are not the same calculation.
+
+```dax
+Avg Arid 0-4    = DIVIDE(SUM(consumption_db[arid_04]), SUM(consumption_db[volume]))
+Median Arid 0-4 = MEDIANX(consumption_db, DIVIDE(consumption_db[arid_04], consumption_db[volume]))
+```
+
+The average is one ratio of two totals, so large loads weigh more. The median is the middle of 19,843 per load ratios, so every load weighs the same. The gap between them is a signal about consistency, not a rounding difference.
+
+`Outlier Count (Any Selected Material)` counts loads flagged in at least one selected material.
+
+```dax
+SUMX(
+    consumption_db,
+    VAR SelectedMaterials = VALUES('Material Selector'[Material])
+    VAR MaxFlag = MAXX(SelectedMaterials, SWITCH(TRUE(), /* material to flag column */ ))
+    RETURN IF(MaxFlag > 0, 1, 0)
+)
+```
+
+`MAXX` over the selection is what turns AND into OR: a load counts once if any selected material flags it, and still once if several do. `SELECTEDVALUE` cannot express that, which is why the earlier `Is Anomaly (Selected Material)` silently fell back to one material whenever more than one was chosen.
+
+`Expected Consumption (Median x Load Volume)` rebuilds a load's own baseline.
+
+```dax
+VAR MedianPerM3 =
+    CALCULATE(
+        SWITCH(M, /* selected material to its median measure */ ),
+        REMOVEFILTERS(consumption_db),
+        consumption_db[product] = CurrentProduct,
+        consumption_db[plant]   = CurrentPlant
+    )
+RETURN MedianPerM3 * LoadVolume
+```
+
+`REMOVEFILTERS` drops the row context down to one load, then the two equality filters put back exactly the group the comparison needs. Without the first, the median would be the median of that single load and every deviation would read 0%.
+
+`HasSelection (Detail Table)` returns 1 only once plant, product, material or the per load outlier count is filtered. Applied as a visual level filter, it stops the load level detail table rendering 19,843 rows before anyone has narrowed anything. A date range alone does not count, because a date range is always present.
 
 | Page | What it answers |
 |:--|:--|
@@ -137,7 +211,7 @@ bounds = [P25 − k × IQR, P75 + k × IQR]
 
 `k` is user selectable: **1.5x** (the standard box plot threshold, catches the most), **2.0x** (fewer false positives), **3.0x** (extreme cases only).
 
-**Why per product and per plant.** Each plant runs its own catalogue, 85, 55 and 50 products, and the same product can be made with different cement types in different plants. A single global baseline would flag normal production as anomalous and hide real deviations.
+**Why per product and per plant.** Each plant runs its own catalogue, 84, 54 and 49 products, and the same product can be made with different cement types in different plants. A single global baseline would flag normal production as anomalous and hide real deviations.
 
 **Impact Score,** to rank which days to review first:
 
