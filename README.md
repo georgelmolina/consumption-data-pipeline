@@ -213,7 +213,7 @@ bounds = [P25 − k × IQR, P75 + k × IQR]
 
 **Why per product and per plant.** Each plant runs its own catalogue, 84, 54 and 49 products, and the same product can be made with different cement types in different plants. A single global baseline would flag normal production as anomalous and hide real deviations.
 
-**Impact Score,** to rank which days to review first:
+**Impact Score,** Its tier cut offs were calibrated against values produced with one material selected. With all 11 selected at once both factors aggregate and the score rises far beyond the calibrated range, so every row reads Very High and the ranking stops discriminating. Rather than re deriving thresholds for a second, unvalidated scale under time pressure, the selector is constrained to single select for this measure only. The underlying cross material measures remain correct and available elsewhere.
 
 ```
 Impact Score = Outlier Count × Outlier %
