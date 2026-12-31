@@ -37,11 +37,11 @@
 
 Each plant exports its consumption records as an Excel report that is not ready for analysis:
 
-- repeated header rows in the middle of the data and total rows at the bottom;
-- empty rows, text dates and a technical id column;
-- free text product names (**173 distinct raw spellings**);
-- column sets that differ from file to file (P_B1 2024 has 12 columns, the others 13);
-- product names that differ between plants for the same product, for example `HM-20-15` against `HM-20-B-15`.
+- Repeated header rows in the middle of the data and total rows at the bottom.
+- Empty rows, text dates and a technical id column.
+- Free text product names (**173 distinct raw spellings**).
+- Column sets that differ from file to file (P_B1 2024 has 12 columns, the others 13).
+- Product names that differ between plants for the same product, for example `HM-20-15` against `HM-20-B-15`.
 
 This project cleans each file with **one shared function**, merges them, standardises the product names with a **hand built dictionary**, exports a single table, and models it in Power BI as a star schema with per load anomaly detection.
 
@@ -75,10 +75,10 @@ flowchart LR
 
 `clean_plant()` applies the same steps to every file:
 
-1. drops fully empty rows and repeated embedded header rows (`Dosif. m3`);
-2. drops the two trailing total rows;
-3. parses the date column as a datetime, day first, and drops rows with impossible future dates (year >= 2026);
-4. drops the technical delivery note id column.
+1. Drops fully empty rows and repeated embedded header rows (`Dosif. m3`).
+2. Drops the two trailing total rows.
+3. Parses the date column as a datetime, day first, and drops rows with impossible future dates (year >= 2026).
+4. Drops the technical delivery note id column.
 
 Each plant then gets its own notebook for the steps specific to that file.
 
@@ -98,7 +98,7 @@ Each plant then gets its own notebook for the steps specific to that file.
 The output has one row per load with `date`, `plant`, `product`, `note`, `volume` and the consumption of each material: cements, aggregates, water, admixtures and corrective.
 
 > [!NOTE]
-> I ran the full chain (`01_testing` to `04_merge`, plus the exploration notebook) in a clean virtual environment on Windows with Python 3.13. The regenerated export is identical to the one in `data/export/`.
+> Full chain re-run (`01_testing` → `04_merge`, plus the exploration notebook), in a clean virtual environment on Windows with Python 3.13: the regenerated export matches `data/export/` exactly. The published dataset is what the code produces today.
 
 ## 🧠 Key Decisions
 
@@ -123,7 +123,7 @@ Star schema over the load level fact table, with plant, product and calendar dim
 
 **Source.** The model reads `data/export/consumption_db.csv`, written by `src/build_model_input.py` from the pipeline export. That step adds `load_id`, `plant_zone` and `product_category`, corrects four product names and excludes two loads, so its output differs from `consumption_dataset_ready.csv`. Run it before refreshing; the file is not committed.
 
-**Units.** Not declared in the source. Inferred from magnitudes per m³ and consistent with the unit conversions the total measures apply.
+**Units.** Not declared in the source. Volume always in m3 units. Water always in Litres. The remaining aggregates depend on the cell display table.
 
 | Material | Unit | Per m³ across the dataset |
 |:--|:--|--:|
@@ -266,12 +266,8 @@ The six raw Excel exports are not published.
 
 **Next steps**
 
-- [ ] Precompute the percentile bounds in Power Query, then build a distance based severity score per load, normalised by each group's IQR so cement and water are comparable.
-- [ ] Group the 11 materials into families (aggregates, cement, admixtures, water) and recalibrate the Impact Score thresholds against that scale, validating against the real distribution rather than assuming cut offs.
-- [ ] Decide how to handle the 67 duplicate rows: inspect them, then remove or document them.
 - [ ] Stop dropping the delivery note id, so duplicates can be resolved.
 - [ ] Add tests and validation for `clean_plant`: column contract, date range, duplicate check.
-- [ ] Move the merge and product mapping logic into `src/`.
 - [ ] Investigate the gap between billing and consumption volume.
 - [ ] Automate the extraction so the model refreshes without manual exports.
 
